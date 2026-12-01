@@ -18,9 +18,9 @@
     </div>
   </nav>
 
-  <main class="container wide page">
+  <main class="container xwide page">
     <h1>Admin Panel</h1>
-    <p>System overview</p>
+    <p>Manage AccessHub users</p>
 
     <div class="stats">
       <div class="stat-card"><span class="stat-value" id="totalUsers">-</span><span class="stat-label">Total Users</span></div>
@@ -30,12 +30,142 @@
       <div class="stat-card"><span class="stat-value" id="activeLast24h">-</span><span class="stat-label">Logins (24h)</span></div>
     </div>
 
-    <p class="hint">User management (create / view / update / delete) comes in Phase 12.</p>
+    <div id="pageMessage" class="message" role="status"></div>
 
-    <div class="actions" style="margin-top: 1.5rem; margin-bottom: 0;">
-      <button id="refreshBtn" class="btn-secondary">Refresh</button>
+    <div class="toolbar">
+      <input type="search" id="searchInput" placeholder="Search username, email or name..." aria-label="Search users">
+      <select id="roleFilter" aria-label="Filter by role">
+        <option value="">All roles</option>
+        <option value="user">User</option>
+        <option value="admin">Admin</option>
+      </select>
+      <select id="statusFilter" aria-label="Filter by status">
+        <option value="">All statuses</option>
+        <option value="active">Active</option>
+        <option value="disabled">Disabled</option>
+      </select>
+      <select id="pageSizeSelect" aria-label="Rows per page">
+        <option value="10">10 / page</option>
+        <option value="20">20 / page</option>
+        <option value="50">50 / page</option>
+      </select>
+      <button id="newUserBtn">+ New User</button>
+    </div>
+
+    <div class="table-wrapper">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th data-sort="id">ID</th>
+            <th data-sort="username">Username</th>
+            <th data-sort="email">Email</th>
+            <th>Full Name</th>
+            <th data-sort="role">Role</th>
+            <th>Status</th>
+            <th data-sort="lastLoginAt">Last Login</th>
+            <th data-sort="createdAt">Created</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody id="usersBody">
+          <tr><td colspan="9" class="empty">Loading...</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="pagination">
+      <button id="prevBtn" class="btn-secondary btn-small">&larr; Previous</button>
+      <span id="pageInfo"></span>
+      <button id="nextBtn" class="btn-secondary btn-small">Next &rarr;</button>
     </div>
   </main>
+
+  <!-- ===== Create / Edit user dialog ===== -->
+  <dialog id="userDialog" class="modal">
+    <form id="userForm" novalidate>
+      <h2 id="dialogTitle">New User</h2>
+      <div id="dialogMessage" class="message" role="alert"></div>
+      <p id="selfNote" class="hint" hidden>You are editing your own account: role and status cannot be changed.</p>
+
+      <div class="two-col">
+        <div class="form-group">
+          <label for="uUsername">Username</label>
+          <input type="text" id="uUsername" name="username" autocomplete="off">
+          <span class="field-error" data-error-for="username"></span>
+        </div>
+        <div class="form-group">
+          <label for="uEmail">Email</label>
+          <input type="email" id="uEmail" name="email" autocomplete="off">
+          <span class="field-error" data-error-for="email"></span>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label for="uFullName">Full Name</label>
+        <input type="text" id="uFullName" name="fullName" autocomplete="off">
+        <span class="field-error" data-error-for="fullName"></span>
+      </div>
+
+      <div class="three-col">
+        <div class="form-group">
+          <label for="uCity">City</label>
+          <input type="text" id="uCity" name="city" autocomplete="off">
+          <span class="field-error" data-error-for="city"></span>
+        </div>
+        <div class="form-group">
+          <label for="uState">State</label>
+          <input type="text" id="uState" name="state" autocomplete="off">
+          <span class="field-error" data-error-for="state"></span>
+        </div>
+        <div class="form-group">
+          <label for="uCountry">Country</label>
+          <input type="text" id="uCountry" name="country" autocomplete="off">
+          <span class="field-error" data-error-for="country"></span>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label for="uPassword">Password</label>
+        <input type="password" id="uPassword" name="password" autocomplete="new-password">
+        <small class="hint" id="passwordHint">Min 8 chars, with uppercase, lowercase, number and special character</small>
+        <span class="field-error" data-error-for="password"></span>
+      </div>
+
+      <div class="two-col">
+        <div class="form-group">
+          <label for="uRole">Role</label>
+          <select id="uRole" name="role">
+            <option value="user">User</option>
+            <option value="admin">Admin</option>
+          </select>
+          <span class="field-error" data-error-for="role"></span>
+        </div>
+        <div class="form-group checkbox-group">
+          <label class="checkbox">
+            <input type="checkbox" id="uActive" name="isActive" checked>
+            Active account
+          </label>
+          <span class="field-error" data-error-for="isActive"></span>
+        </div>
+      </div>
+
+      <div class="dialog-actions">
+        <button type="button" id="cancelBtn" class="btn-secondary">Cancel</button>
+        <button type="submit" id="saveBtn">Create User</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- ===== Delete confirmation dialog ===== -->
+  <dialog id="deleteDialog" class="modal modal-small">
+    <h2>Delete User</h2>
+    <p>Permanently delete <strong id="deleteName"></strong>? This cannot be undone.</p>
+    <div id="deleteMessage" class="message" role="alert"></div>
+    <div class="dialog-actions">
+      <button type="button" id="deleteCancelBtn" class="btn-secondary">Cancel</button>
+      <button type="button" id="deleteConfirmBtn" class="btn-danger">Delete</button>
+    </div>
+  </dialog>
 
   <script src="/js/common.js"></script>
   <script src="/js/admin.js"></script>
