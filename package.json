@@ -12,7 +12,8 @@
     "db:down": "docker compose down",
     "db:status": "docker compose ps",
     "db:logs": "docker compose logs -f db",
-    "db:psql": "docker compose exec db psql -U accesshub_user -d accesshub_db"
+    "db:psql": "docker compose exec db psql -U accesshub_user -d accesshub_db",
+    "db:schema": "docker compose exec -T db psql -U accesshub_user -d accesshub_db -v ON_ERROR_STOP=1 -f - < db/schema.sql"
   },
   "engines": {
     "node": ">=20"
