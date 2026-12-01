@@ -9,18 +9,17 @@
 <body>
   <main class="container">
     <h1>AccessHub</h1>
-    <p>Static file served by Express ✅</p>
-    <button id="healthBtn">Check Server Health</button>
+    <p>Login and User Management</p>
+
+    <div class="actions">
+      <a href="/register.html" class="btn">Register</a>
+      <a href="/login.html" class="btn btn-secondary">Login</a>
+    </div>
+
+    <button id="healthBtn" class="btn-secondary">Check Server Health</button>
     <pre id="result"></pre>
   </main>
 
-  <script>
-    // Browser JavaScript: call our backend API using fetch()
-    document.getElementById('healthBtn').addEventListener('click', async () => {
-      const response = await fetch('/api/health');
-      const data = await response.json();
-      document.getElementById('result').textContent = JSON.stringify(data, null, 2);
-    });
-  </script>
+  <script src="/js/health.js"></script>
 </body>
 </html>

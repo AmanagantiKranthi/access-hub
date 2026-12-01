@@ -12,6 +12,7 @@ body {
   justify-content: center;
   align-items: center;
   min-height: 100vh;
+  padding: 1rem;
 }
 
 .container {
@@ -33,7 +34,18 @@ p {
   color: #52606d;
 }
 
-button {
+a {
+  color: #2563eb;
+  text-decoration: none;
+}
+
+a:hover {
+  text-decoration: underline;
+}
+
+button,
+.btn {
+  display: inline-block;
   background: #2563eb;
   color: #ffffff;
   border: none;
@@ -43,8 +55,32 @@ button {
   cursor: pointer;
 }
 
-button:hover {
+button:hover,
+.btn:hover {
   background: #1d4ed8;
+  text-decoration: none;
+}
+
+button:disabled {
+  background: #93a3b8;
+  cursor: not-allowed;
+}
+
+.btn-secondary {
+  background: #ffffff;
+  color: #2563eb;
+  border: 1px solid #2563eb;
+}
+
+.btn-secondary:hover {
+  background: #eff6ff;
+}
+
+.actions {
+  display: flex;
+  gap: 0.75rem;
+  justify-content: center;
+  margin-bottom: 1.5rem;
 }
 
 pre {
@@ -54,4 +90,89 @@ pre {
   padding: 1rem;
   border-radius: 8px;
   min-height: 3rem;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+/* ---------- Forms ---------- */
+
+form {
+  text-align: left;
+}
+
+.form-group {
+  margin-bottom: 1rem;
+}
+
+label {
+  display: block;
+  font-weight: 600;
+  margin-bottom: 0.35rem;
+  font-size: 0.95rem;
+}
+
+input {
+  width: 100%;
+  padding: 0.65rem 0.75rem;
+  border: 1px solid #cbd2d9;
+  border-radius: 8px;
+  font-size: 1rem;
+}
+
+input:focus {
+  outline: none;
+  border-color: #2563eb;
+  box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.15);
+}
+
+input.invalid {
+  border-color: #dc2626;
+}
+
+.hint {
+  display: block;
+  font-size: 0.8rem;
+  color: #7b8794;
+  margin-top: 0.25rem;
+}
+
+.field-error {
+  display: block;
+  font-size: 0.85rem;
+  color: #dc2626;
+  margin-top: 0.25rem;
+  min-height: 1rem;
+}
+
+.btn-block {
+  width: 100%;
+  margin-top: 0.5rem;
+}
+
+.message {
+  display: none;
+  padding: 0.75rem 1rem;
+  border-radius: 8px;
+  margin-bottom: 1rem;
+  text-align: left;
+}
+
+.message.success {
+  display: block;
+  background: #ecfdf5;
+  color: #065f46;
+  border: 1px solid #a7f3d0;
+}
+
+.message.error {
+  display: block;
+  background: #fef2f2;
+  color: #991b1b;
+  border: 1px solid #fecaca;
+}
+
+.form-footer {
+  margin-top: 1.25rem;
+  margin-bottom: 0;
+  font-size: 0.95rem;
 }

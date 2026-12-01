@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Register | AccessHub</title>
+  <link rel="stylesheet" href="/css/styles.css">
+</head>
+<body>
+  <main class="container">
+    <h1>Create Account</h1>
+    <p>Join AccessHub</p>
+
+    <div id="formMessage" class="message" role="alert"></div>
+
+    <form id="registerForm" novalidate>
+      <div class="form-group">
+        <label for="username">Username</label>
+        <input type="text" id="username" name="username" autocomplete="username" required>
+        <small class="hint">3-50 characters: letters, numbers, underscore</small>
+        <span class="field-error" id="error-username"></span>
+      </div>
+
+      <div class="form-group">
+        <label for="email">Email</label>
+        <input type="email" id="email" name="email" autocomplete="email" required>
+        <span class="field-error" id="error-email"></span>
+      </div>
+
+      <div class="form-group">
+        <label for="fullName">Full Name <small>(optional)</small></label>
+        <input type="text" id="fullName" name="fullName" autocomplete="name">
+        <span class="field-error" id="error-fullName"></span>
+      </div>
+
+      <div class="form-group">
+        <label for="password">Password</label>
+        <input type="password" id="password" name="password" autocomplete="new-password" required>
+        <small class="hint">Min 8 chars, with uppercase, lowercase, number and special character</small>
+        <span class="field-error" id="error-password"></span>
+      </div>
+
+      <div class="form-group">
+        <label for="confirmPassword">Confirm Password</label>
+        <input type="password" id="confirmPassword" name="confirmPassword" autocomplete="new-password" required>
+        <span class="field-error" id="error-confirmPassword"></span>
+      </div>
+
+      <button type="submit" id="submitBtn" class="btn-block">Create Account</button>
+    </form>
+
+    <p class="form-footer">Already have an account? <a href="/login.html">Login</a></p>
+  </main>
+
+  <script src="/js/register.js"></script>
+</body>
+</html>
