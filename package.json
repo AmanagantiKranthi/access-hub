@@ -7,7 +7,12 @@
   "type": "commonjs",
   "scripts": {
     "start": "node server.js",
-    "dev": "node --watch server.js"
+    "dev": "node --watch server.js",
+    "db:up": "docker compose up -d",
+    "db:down": "docker compose down",
+    "db:status": "docker compose ps",
+    "db:logs": "docker compose logs -f db",
+    "db:psql": "docker compose exec db psql -U accesshub_user -d accesshub_db"
   },
   "engines": {
     "node": ">=20"
