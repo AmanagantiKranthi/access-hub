@@ -1,6 +1,7 @@
 const helmet = require('helmet');
 
-const isProduction = process.env.NODE_ENV === 'production';
+// HTTPS-only protections are enabled only when the site is really served over HTTPS
+const httpsEnabled = process.env.HTTPS_ENABLED === 'true';
 
 const helmetMiddleware = helmet({
   contentSecurityPolicy: {
@@ -16,12 +17,11 @@ const helmetMiddleware = helmet({
       'frame-ancestors': ["'none'"],   // nobody can put our pages in an <iframe> (clickjacking)
       'object-src': ["'none'"],
       'base-uri': ["'self'"],
-      // Only force HTTPS upgrades in production (local dev runs on plain http://localhost)
-      'upgrade-insecure-requests': isProduction ? [] : null,
+      'upgrade-insecure-requests': httpsEnabled ? [] : null,
     },
   },
-  // HSTS: tell browsers "always use HTTPS for this site" (production only)
-  strictTransportSecurity: isProduction ? { maxAge: 15552000, includeSubDomains: true } : false,
+  // HSTS: tell browsers "always use HTTPS for this site"
+  strictTransportSecurity: httpsEnabled ? { maxAge: 15552000, includeSubDomains: true } : false,
 });
 
 module.exports = { helmetMiddleware };

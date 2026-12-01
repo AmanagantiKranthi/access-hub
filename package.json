@@ -16,7 +16,11 @@
     "db:schema": "docker compose exec -T db psql -U accesshub_user -d accesshub_db -v ON_ERROR_STOP=1 -f - < db/schema.sql",
     "test": "node --test --test-concurrency=1",
     "db:create:test": "docker compose exec db createdb -U accesshub_user accesshub_test",
-    "db:schema:test": "docker compose exec -T db psql -U accesshub_user -d accesshub_test -v ON_ERROR_STOP=1 -f - < db/schema.sql"
+    "db:schema:test": "docker compose exec -T db psql -U accesshub_user -d accesshub_test -v ON_ERROR_STOP=1 -f - < db/schema.sql",
+    "stack:up": "docker compose --profile full up -d --build",
+    "stack:down": "docker compose --profile full down",
+    "stack:status": "docker compose --profile full ps",
+    "stack:logs": "docker compose logs -f app"
   },
   "engines": {
     "node": ">=22"

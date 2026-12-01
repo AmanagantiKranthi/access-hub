@@ -23,6 +23,12 @@ npm-debug.log*
 coverage/
 
 # ===========================
+# Database backups (contain real user data!)
+# ===========================
+backups/
+*.dump
+
+# ===========================
 # OS generated files
 # ===========================
 Thumbs.db

@@ -148,3 +148,15 @@ Passwords must be stored as bcrypt hashes. Create them in SQL with
 ## License
 
 ISC
+
+## Docker and Deployment
+
+Run the complete stack (app + database) in Docker:
+
+```bash
+npm run stack:up      # http://localhost:8080
+npm run stack:down
+```
+
+See [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md) for the production checklist, hosting
+options and database backup / restore.

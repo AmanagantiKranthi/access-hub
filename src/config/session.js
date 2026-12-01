@@ -6,16 +6,17 @@ if (!process.env.SESSION_SECRET || process.env.SESSION_SECRET.length < 32) {
   throw new Error('SESSION_SECRET must be set in .env and be at least 32 characters long');
 }
 
-const isProduction = process.env.NODE_ENV === 'production';
+// Secure cookies require HTTPS. Set HTTPS_ENABLED=true only when the site is served over HTTPS.
+const httpsEnabled = process.env.HTTPS_ENABLED === 'true';
 const isTest = process.env.NODE_ENV === 'test';
 
 const SESSION_COOKIE_NAME = 'accesshub.sid';
 const SESSION_MAX_AGE_MS = 2 * 60 * 60 * 1000; // 2 hours
 
 const cookieOptions = {
-  httpOnly: true,       // JavaScript in the browser cannot read the cookie (XSS protection)
-  sameSite: 'lax',      // cookie is not sent on cross-site POST requests (CSRF protection)
-  secure: isProduction, // HTTPS only in production
+  httpOnly: true,         // JavaScript in the browser cannot read the cookie (XSS protection)
+  sameSite: 'lax',        // cookie is not sent on cross-site POST requests (CSRF protection)
+  secure: httpsEnabled,   // send the cookie over HTTPS only
   path: '/',
 };
 
