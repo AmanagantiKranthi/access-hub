@@ -1,9 +1,11 @@
 const { Router } = require('express');
-const { register } = require('../controllers/auth.controller');
+const { register, login, logout, me } = require('../controllers/auth.controller');
 
 const router = Router();
 
-// POST /api/auth/register
-router.post('/register', register);
+router.post('/register', register); // POST /api/auth/register
+router.post('/login', login);       // POST /api/auth/login
+router.post('/logout', logout);     // POST /api/auth/logout
+router.get('/me', me);              // GET  /api/auth/me
 
 module.exports = router;

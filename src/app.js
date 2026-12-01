@@ -4,6 +4,7 @@ const express = require('express');
 const requestLogger = require('./middleware/requestLogger');
 const notFound = require('./middleware/notFound');
 const errorHandler = require('./middleware/errorHandler');
+const { sessionMiddleware } = require('./config/session');
 const apiRoutes = require('./routes');
 
 const app = express();
@@ -18,16 +19,19 @@ app.use(requestLogger);
 app.use(express.json({ limit: '10kb' }));
 app.use(express.urlencoded({ extended: false, limit: '10kb' }));
 
-// 3. Static files
+// 3. Static files (before sessions, so CSS/JS requests don't hit the session store)
 app.use(express.static(path.join(__dirname, '..', 'public')));
 
-// 4. API routes
+// 4. Sessions (stored in PostgreSQL)
+app.use(sessionMiddleware);
+
+// 5. API routes
 app.use('/api', apiRoutes);
 
-// 5. 404 for anything not matched above
+// 6. 404 for anything not matched above
 app.use(notFound);
 
-// 6. Central error handler (always last)
+// 7. Central error handler (always last)
 app.use(errorHandler);
 
 module.exports = app;
