@@ -6,10 +6,21 @@
   <title>Admin Panel | AccessHub</title>
   <link rel="stylesheet" href="/css/styles.css">
 </head>
-<body>
-  <main class="container wide">
+<body class="app-page">
+  <nav class="topnav">
+    <a href="/dashboard" class="brand">AccessHub</a>
+    <div class="nav-links">
+      <a href="/dashboard" data-nav="dashboard">Dashboard</a>
+      <a href="/profile" data-nav="profile">Profile</a>
+      <a href="/admin" data-nav="admin" id="navAdmin" hidden>Admin</a>
+      <span class="nav-user" id="navUser"></span>
+      <button id="logoutBtn" class="btn-small">Log Out</button>
+    </div>
+  </nav>
+
+  <main class="container wide page">
     <h1>Admin Panel</h1>
-    <p>Signed in as <strong id="adminName">...</strong> <span class="badge">admin</span></p>
+    <p>System overview</p>
 
     <div class="stats">
       <div class="stat-card"><span class="stat-value" id="totalUsers">-</span><span class="stat-label">Total Users</span></div>
@@ -22,9 +33,7 @@
     <p class="hint">User management (create / view / update / delete) comes in Phase 12.</p>
 
     <div class="actions" style="margin-top: 1.5rem; margin-bottom: 0;">
-      <a href="/dashboard" class="btn btn-secondary">My Dashboard</a>
       <button id="refreshBtn" class="btn-secondary">Refresh</button>
-      <button id="logoutBtn">Log Out</button>
     </div>
   </main>
 

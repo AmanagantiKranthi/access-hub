@@ -6,16 +6,34 @@
   <title>Dashboard | AccessHub</title>
   <link rel="stylesheet" href="/css/styles.css">
 </head>
-<body>
-  <main class="container">
-    <h1>Dashboard</h1>
-    <p>Welcome, <strong id="welcomeName">...</strong> <span id="roleBadge" class="badge"></span></p>
+<body class="app-page">
+  <nav class="topnav">
+    <a href="/dashboard" class="brand">AccessHub</a>
+    <div class="nav-links">
+      <a href="/dashboard" data-nav="dashboard">Dashboard</a>
+      <a href="/profile" data-nav="profile">Profile</a>
+      <a href="/admin" data-nav="admin" id="navAdmin" hidden>Admin</a>
+      <span class="nav-user" id="navUser"></span>
+      <button id="logoutBtn" class="btn-small">Log Out</button>
+    </div>
+  </nav>
 
-    <pre id="userInfo">Loading...</pre>
+  <main class="container wide page">
+    <h1>Welcome, <span id="welcomeName">...</span></h1>
+    <p>Here is your account overview.</p>
+
+    <dl class="details">
+      <dt>Username</dt>      <dd id="pUsername">-</dd>
+      <dt>Email</dt>         <dd id="pEmail">-</dd>
+      <dt>Role</dt>          <dd><span class="badge" id="pRole">-</span></dd>
+      <dt>Location</dt>      <dd id="pLocation">-</dd>
+      <dt>Member since</dt>  <dd id="pCreated">-</dd>
+      <dt>Last login</dt>    <dd id="pLastLogin">-</dd>
+      <dt>Last updated</dt>  <dd id="pUpdated">-</dd>
+    </dl>
 
     <div class="actions" style="margin-top: 1.5rem; margin-bottom: 0;">
-      <a href="/admin" id="adminLink" class="btn btn-secondary" hidden>Admin Panel</a>
-      <button id="logoutBtn">Log Out</button>
+      <a href="/profile" class="btn">Edit Profile</a>
     </div>
   </main>
 

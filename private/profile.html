@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>My Profile | AccessHub</title>
+  <link rel="stylesheet" href="/css/styles.css">
+</head>
+<body class="app-page">
+  <nav class="topnav">
+    <a href="/dashboard" class="brand">AccessHub</a>
+    <div class="nav-links">
+      <a href="/dashboard" data-nav="dashboard">Dashboard</a>
+      <a href="/profile" data-nav="profile">Profile</a>
+      <a href="/admin" data-nav="admin" id="navAdmin" hidden>Admin</a>
+      <span class="nav-user" id="navUser"></span>
+      <button id="logoutBtn" class="btn-small">Log Out</button>
+    </div>
+  </nav>
+
+  <main class="container wide page">
+    <h1>My Profile</h1>
+    <p>Update your personal details and password.</p>
+
+    <!-- ===== Profile details ===== -->
+    <section class="form-section">
+      <h2>Profile Details</h2>
+      <div id="profileMessage" class="message" role="alert"></div>
+
+      <form id="profileForm" novalidate>
+        <div class="form-group">
+          <label for="username">Username <small>(cannot be changed)</small></label>
+          <input type="text" id="username" readonly>
+        </div>
+
+        <div class="form-group">
+          <label for="fullName">Full Name</label>
+          <input type="text" id="fullName" name="fullName" autocomplete="name">
+          <span class="field-error" data-error-for="fullName"></span>
+        </div>
+
+        <div class="form-group">
+          <label for="email">Email</label>
+          <input type="email" id="email" name="email" autocomplete="email" required>
+          <span class="field-error" data-error-for="email"></span>
+        </div>
+
+        <div class="three-col">
+          <div class="form-group">
+            <label for="city">City</label>
+            <input type="text" id="city" name="city" autocomplete="address-level2">
+            <span class="field-error" data-error-for="city"></span>
+          </div>
+          <div class="form-group">
+            <label for="state">State</label>
+            <input type="text" id="state" name="state" autocomplete="address-level1">
+            <span class="field-error" data-error-for="state"></span>
+          </div>
+          <div class="form-group">
+            <label for="country">Country</label>
+            <input type="text" id="country" name="country" autocomplete="country-name">
+            <span class="field-error" data-error-for="country"></span>
+          </div>
+        </div>
+
+        <button type="submit" id="profileBtn">Save Changes</button>
+      </form>
+    </section>
+
+    <!-- ===== Change password ===== -->
+    <section class="form-section">
+      <h2>Change Password</h2>
+      <div id="passwordMessage" class="message" role="alert"></div>
+
+      <form id="passwordForm" novalidate>
+        <div class="form-group">
+          <label for="currentPassword">Current Password</label>
+          <input type="password" id="currentPassword" name="currentPassword" autocomplete="current-password" required>
+          <span class="field-error" data-error-for="currentPassword"></span>
+        </div>
+
+        <div class="form-group">
+          <label for="newPassword">New Password</label>
+          <input type="password" id="newPassword" name="newPassword" autocomplete="new-password" required>
+          <small class="hint">Min 8 chars, with uppercase, lowercase, number and special character</small>
+          <span class="field-error" data-error-for="newPassword"></span>
+        </div>
+
+        <div class="form-group">
+          <label for="confirmNewPassword">Confirm New Password</label>
+          <input type="password" id="confirmNewPassword" name="confirmNewPassword" autocomplete="new-password" required>
+          <span class="field-error" data-error-for="confirmNewPassword"></span>
+        </div>
+
+        <button type="submit" id="passwordBtn">Change Password</button>
+      </form>
+    </section>
+  </main>
+
+  <script src="/js/common.js"></script>
+  <script src="/js/profile.js"></script>
+</body>
+</html>

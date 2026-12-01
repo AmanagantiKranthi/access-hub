@@ -1,19 +1,18 @@
 (async function initDashboard() {
-  try {
-    const user = await AccessHub.getCurrentUser();
-    if (!user) return;
+  const result = await AccessHub.api('/api/profile');
+  if (!result) return;
 
-    document.getElementById('welcomeName').textContent = user.fullName || user.username;
-    document.getElementById('roleBadge').textContent = user.role;
-    document.getElementById('userInfo').textContent = JSON.stringify(user, null, 2);
+  const profile = result.data.profile;
+  AccessHub.initNav(profile, 'dashboard');
 
-    // UI convenience only: the server still protects /admin
-    if (user.role === 'admin') {
-      document.getElementById('adminLink').hidden = false;
-    }
-  } catch (err) {
-    document.getElementById('userInfo').textContent = 'Could not load user. Is the server running?';
-  }
+  const location = [profile.city, profile.state, profile.country].filter(Boolean).join(', ');
+
+  document.getElementById('welcomeName').textContent = profile.fullName || profile.username;
+  document.getElementById('pUsername').textContent = profile.username;
+  document.getElementById('pEmail').textContent = profile.email;
+  document.getElementById('pRole').textContent = profile.role;
+  document.getElementById('pLocation').textContent = location || 'Not set';
+  document.getElementById('pCreated').textContent = AccessHub.formatDate(profile.createdAt);
+  document.getElementById('pLastLogin').textContent = AccessHub.formatDate(profile.lastLoginAt);
+  document.getElementById('pUpdated').textContent = AccessHub.formatDate(profile.updatedAt);
 })();
-
-document.getElementById('logoutBtn').addEventListener('click', AccessHub.logout);
