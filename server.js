@@ -1,38 +1,8 @@
-const path = require('path');
-const express = require('express');
+const app = require('./src/app');
 const { pool, checkConnection } = require('./src/config/db');
 
-const app = express();
 const PORT = process.env.PORT || 3000;
 
-// Serve static files from the "public" folder
-app.use(express.static(path.join(__dirname, 'public')));
-
-// ---------------------------------------------------------------------
-// Health check: app + database
-// ---------------------------------------------------------------------
-app.get('/api/health', async (req, res) => {
-  try {
-    const dbTime = await checkConnection();
-    res.json({
-      status: 'ok',
-      database: 'connected',
-      dbTime,
-      timestamp: new Date().toISOString(),
-    });
-  } catch (err) {
-    console.error('Health check failed:', err.message);
-    res.status(503).json({
-      status: 'error',
-      database: 'disconnected',
-      timestamp: new Date().toISOString(),
-    });
-  }
-});
-
-// ---------------------------------------------------------------------
-// Start server only after the database is reachable
-// ---------------------------------------------------------------------
 async function startServer() {
   try {
     const dbTime = await checkConnection();
@@ -55,12 +25,11 @@ async function startServer() {
       console.log('HTTP server and PostgreSQL pool closed. Bye!');
       process.exit(0);
     });
-    // Force exit if something hangs for more than 10 seconds
     setTimeout(() => process.exit(1), 10000).unref();
   };
 
-  process.on('SIGINT', shutdown);   // Ctrl + C
-  process.on('SIGTERM', shutdown);  // Docker stop / --watch restart
+  process.on('SIGINT', shutdown);
+  process.on('SIGTERM', shutdown);
 }
 
 startServer();
