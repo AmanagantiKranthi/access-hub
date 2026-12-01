@@ -8,6 +8,8 @@ function createLimiter({ windowMs, limit, message, skipSuccessfulRequests = fals
     skipSuccessfulRequests,       // true = only failed requests (status >= 400) count
     standardHeaders: 'draft-7',   // send RateLimit headers so clients know their limits
     legacyHeaders: false,
+    // Automated tests make many requests quickly: don't rate-limit them
+    skip: () => process.env.NODE_ENV === 'test',
     // Send the 429 through our central error handler (same JSON format everywhere)
     handler: (req, res, next, options) => next(new AppError(message, options.statusCode)),
   });

@@ -1,5 +1,8 @@
 // Logs: timestamp METHOD URL STATUS DURATION
 function requestLogger(req, res, next) {
+  // Keep test output clean
+  if (process.env.NODE_ENV === 'test') return next();
+
   const start = process.hrtime.bigint();
 
   res.on('finish', () => {

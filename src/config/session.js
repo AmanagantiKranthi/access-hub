@@ -7,6 +7,7 @@ if (!process.env.SESSION_SECRET || process.env.SESSION_SECRET.length < 32) {
 }
 
 const isProduction = process.env.NODE_ENV === 'production';
+const isTest = process.env.NODE_ENV === 'test';
 
 const SESSION_COOKIE_NAME = 'accesshub.sid';
 const SESSION_MAX_AGE_MS = 2 * 60 * 60 * 1000; // 2 hours
@@ -22,13 +23,14 @@ const sessionMiddleware = session({
   store: new PgSession({
     pool,
     tableName: 'user_sessions',
-    pruneSessionInterval: 15 * 60, // delete expired sessions every 15 minutes (seconds)
+    // Delete expired sessions every 15 minutes (disabled in tests so the process can exit)
+    pruneSessionInterval: isTest ? false : 15 * 60,
   }),
-  name: SESSION_COOKIE_NAME,     // don't use the default "connect.sid" (hides the framework)
+  name: SESSION_COOKIE_NAME,
   secret: process.env.SESSION_SECRET,
-  resave: false,                 // don't save unchanged sessions
-  saveUninitialized: false,      // don't create sessions for visitors who never log in
-  rolling: true,                 // reset the 2-hour timer on every request (idle timeout)
+  resave: false,
+  saveUninitialized: false,
+  rolling: true,
   cookie: { ...cookieOptions, maxAge: SESSION_MAX_AGE_MS },
 });
 
