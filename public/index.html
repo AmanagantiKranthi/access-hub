@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AccessHub</title>
+  <link rel="stylesheet" href="/css/styles.css">
+</head>
+<body>
+  <main class="container">
+    <h1>AccessHub</h1>
+    <p>Static file served by Express ✅</p>
+    <button id="healthBtn">Check Server Health</button>
+    <pre id="result"></pre>
+  </main>
+
+  <script>
+    // Browser JavaScript: call our backend API using fetch()
+    document.getElementById('healthBtn').addEventListener('click', async () => {
+      const response = await fetch('/api/health');
+      const data = await response.json();
+      document.getElementById('result').textContent = JSON.stringify(data, null, 2);
+    });
+  </script>
+</body>
+</html>

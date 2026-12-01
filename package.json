@@ -1,13 +1,27 @@
 {
-  "name": "user-management",
+  "name": "access-hub",
   "version": "1.0.0",
-  "description": "",
-  "main": "index.js",
+  "description": "AccessHub - Login and User Management CRUD application with Node.js, Express and PostgreSQL",
+  "main": "server.js",
+  "private": true,
+  "type": "commonjs",
   "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1"
+    "start": "node server.js",
+    "dev": "node --watch server.js"
   },
-  "keywords": [],
-  "author": "",
+  "engines": {
+    "node": ">=20"
+  },
+  "keywords": [
+    "nodejs",
+    "express",
+    "postgresql",
+    "crud",
+    "authentication"
+  ],
+  "author": "Kranthi Amanaganti",
   "license": "ISC",
-  "type": "commonjs"
+  "dependencies": {
+    "express": "^5.3.0"
+  }
 }
