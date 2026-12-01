@@ -3,6 +3,10 @@ const messageBox = document.getElementById('formMessage');
 const submitBtn = document.getElementById('submitBtn');
 const FIELDS = ['identifier', 'password'];
 
+function homePathFor(user) {
+  return user.role === 'admin' ? '/admin' : '/dashboard';
+}
+
 function showMessage(text, type) {
   messageBox.textContent = text;
   messageBox.className = `message ${type}`;
@@ -22,20 +26,23 @@ function showFieldError(field, message) {
   document.getElementById(field).classList.add('invalid');
 }
 
-// If already logged in, go straight to the dashboard
+// If already logged in, go to the right home page
 (async function redirectIfLoggedIn() {
   try {
     const response = await fetch('/api/auth/me');
-    if (response.ok) window.location.href = '/dashboard.html';
+    if (response.ok) {
+      const data = await response.json();
+      window.location.href = homePathFor(data.user);
+    }
   } catch (err) {
     // server not reachable: stay on login page
   }
 })();
 
-// Show a message passed from another page (e.g. after logout or session expiry)
 const reason = new URLSearchParams(window.location.search).get('reason');
 if (reason === 'logged-out') showMessage('You have been logged out.', 'success');
 if (reason === 'session-expired') showMessage('Your session has expired. Please log in again.', 'error');
+if (reason === 'login-required') showMessage('Please log in to continue.', 'error');
 
 form.addEventListener('submit', async (event) => {
   event.preventDefault();
@@ -71,7 +78,7 @@ form.addEventListener('submit', async (event) => {
       return;
     }
 
-    window.location.href = '/dashboard.html';
+    window.location.href = homePathFor(data.user);
   } catch (err) {
     showMessage('Network error. Is the server running?', 'error');
   } finally {

@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Admin Panel | AccessHub</title>
+  <link rel="stylesheet" href="/css/styles.css">
+</head>
+<body>
+  <main class="container wide">
+    <h1>Admin Panel</h1>
+    <p>Signed in as <strong id="adminName">...</strong> <span class="badge">admin</span></p>
+
+    <div class="stats">
+      <div class="stat-card"><span class="stat-value" id="totalUsers">-</span><span class="stat-label">Total Users</span></div>
+      <div class="stat-card"><span class="stat-value" id="activeUsers">-</span><span class="stat-label">Active</span></div>
+      <div class="stat-card"><span class="stat-value" id="disabledUsers">-</span><span class="stat-label">Disabled</span></div>
+      <div class="stat-card"><span class="stat-value" id="admins">-</span><span class="stat-label">Admins</span></div>
+      <div class="stat-card"><span class="stat-value" id="activeLast24h">-</span><span class="stat-label">Logins (24h)</span></div>
+    </div>
+
+    <p class="hint">User management (create / view / update / delete) comes in Phase 12.</p>
+
+    <div class="actions" style="margin-top: 1.5rem; margin-bottom: 0;">
+      <a href="/dashboard" class="btn btn-secondary">My Dashboard</a>
+      <button id="refreshBtn" class="btn-secondary">Refresh</button>
+      <button id="logoutBtn">Log Out</button>
+    </div>
+  </main>
+
+  <script src="/js/common.js"></script>
+  <script src="/js/admin.js"></script>
+</body>
+</html>

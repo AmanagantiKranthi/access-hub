@@ -6,32 +6,35 @@ const notFound = require('./middleware/notFound');
 const errorHandler = require('./middleware/errorHandler');
 const { sessionMiddleware } = require('./config/session');
 const apiRoutes = require('./routes');
+const pageRoutes = require('./routes/pages.routes');
 
 const app = express();
 
-// Hide "X-Powered-By: Express" header (don't advertise our stack)
 app.disable('x-powered-by');
 
-// 1. Logging (first, so every request is logged)
+// 1. Logging
 app.use(requestLogger);
 
-// 2. Body parsers (with size limits)
+// 2. Body parsers
 app.use(express.json({ limit: '10kb' }));
 app.use(express.urlencoded({ extended: false, limit: '10kb' }));
 
-// 3. Static files (before sessions, so CSS/JS requests don't hit the session store)
+// 3. Public static files (login, register, css, js)
 app.use(express.static(path.join(__dirname, '..', 'public')));
 
-// 4. Sessions (stored in PostgreSQL)
+// 4. Sessions
 app.use(sessionMiddleware);
 
-// 5. API routes
+// 5. API routes (JSON)
 app.use('/api', apiRoutes);
 
-// 6. 404 for anything not matched above
+// 6. Protected page routes (HTML from /private)
+app.use(pageRoutes);
+
+// 7. 404
 app.use(notFound);
 
-// 7. Central error handler (always last)
+// 8. Central error handler (always last)
 app.use(errorHandler);
 
 module.exports = app;
