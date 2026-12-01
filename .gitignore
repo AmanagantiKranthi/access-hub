@@ -1,0 +1,36 @@
+# ===========================
+# Dependencies
+# ===========================
+node_modules/
+
+# ===========================
+# Environment variables (SECRETS - never commit!)
+# ===========================
+.env
+.env.*
+!.env.example
+
+# ===========================
+# Logs
+# ===========================
+logs/
+*.log
+npm-debug.log*
+
+# ===========================
+# Test coverage reports
+# ===========================
+coverage/
+
+# ===========================
+# OS generated files
+# ===========================
+Thumbs.db
+Desktop.ini
+.DS_Store
+
+# ===========================
+# Editor settings (personal)
+# ===========================
+.vscode/*
+!.vscode/extensions.json
