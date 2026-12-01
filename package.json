@@ -6,8 +6,8 @@
   "private": true,
   "type": "commonjs",
   "scripts": {
-    "start": "node server.js",
-    "dev": "node --watch server.js",
+    "start": "node --env-file-if-exists=.env server.js",
+    "dev": "node --env-file-if-exists=.env --watch server.js",
     "db:up": "docker compose up -d",
     "db:down": "docker compose down",
     "db:status": "docker compose ps",
@@ -16,7 +16,7 @@
     "db:schema": "docker compose exec -T db psql -U accesshub_user -d accesshub_db -v ON_ERROR_STOP=1 -f - < db/schema.sql"
   },
   "engines": {
-    "node": ">=20"
+    "node": ">=22"
   },
   "keywords": [
     "nodejs",
@@ -28,6 +28,7 @@
   "author": "Kranthi Amanaganti",
   "license": "ISC",
   "dependencies": {
-    "express": "^5.3.0"
+    "express": "^5.3.0",
+    "pg": "^8.16.0"
   }
 }
