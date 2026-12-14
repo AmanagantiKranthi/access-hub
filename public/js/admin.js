@@ -170,6 +170,9 @@ function renderUsers(users) {
 
     actionsCell.append(editBtn, deleteBtn);
 
+    const createdCell = textCell(AccessHub.formatDay(user.createdAt));
+    createdCell.title = AccessHub.formatDate(user.createdAt);
+
     tr.append(
       textCell(user.id),
       usernameCell,
@@ -178,7 +181,7 @@ function renderUsers(users) {
       roleCell,
       statusCell,
       textCell(AccessHub.formatDate(user.lastLoginAt)),
-      textCell(AccessHub.formatDate(user.createdAt)),
+      createdCell,
       actionsCell
     );
     usersBody.append(tr);

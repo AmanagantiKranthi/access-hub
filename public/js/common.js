@@ -34,7 +34,12 @@ window.AccessHub = {
   },
 
   formatDate(value) {
-    return value ? new Date(value).toLocaleString() : 'Never';
+    return value ? new Date(value).toLocaleString(undefined, { dateStyle: 'medium', timeStyle: 'short' }) : 'Never';
+  },
+
+  // Date only, for narrow table columns (the full timestamp goes in the cell's tooltip)
+  formatDay(value) {
+    return value ? new Date(value).toLocaleDateString(undefined, { dateStyle: 'medium' }) : 'Never';
   },
 
   showMessage(element, text, type) {
