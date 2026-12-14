@@ -20,7 +20,11 @@
     "stack:up": "docker compose --profile full up -d --build",
     "stack:down": "docker compose --profile full down",
     "stack:status": "docker compose --profile full ps",
-    "stack:logs": "docker compose logs -f app"
+    "stack:logs": "docker compose logs -f app",
+    "lint": "eslint .",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "audit": "npm audit --audit-level=high"
   },
   "engines": {
     "node": ">=22"
@@ -44,6 +48,11 @@
     "pg": "^8.16.0"
   },
   "devDependencies": {
+    "@eslint/js": "^9.39.5",
+    "eslint": "^9.39.5",
+    "eslint-config-prettier": "^10.2.0",
+    "globals": "^17.15.0",
+    "prettier": "^3.10.3",
     "supertest": "^7.3.2"
   }
 }
