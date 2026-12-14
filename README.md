@@ -45,7 +45,7 @@ full API reference.
 ### 1. Clone and install
 
 ```bash
-git clone https://github.com/<your-username>/access-hub.git
+git clone https://github.com/AmanagantiKranthi/access-hub.git
 cd access-hub
 npm install
 ```
