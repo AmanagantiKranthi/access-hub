@@ -1,0 +1,83 @@
+# CI on every push to main and every pull request.
+# Three independent jobs: code quality, API tests against a real PostgreSQL 18, and the production Docker image build.
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  quality:
+    name: Lint, format, dependency audit, OpenAPI
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: ESLint
+        run: npm run lint
+      - name: Prettier
+        run: npm run format:check
+      - name: npm audit (high and critical)
+        run: npm audit --audit-level=high
+      - name: Validate the OpenAPI document
+        run: npm run openapi:lint
+        env:
+          REDOCLY_TELEMETRY: off
+
+  test:
+    name: API tests (PostgreSQL 18)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    services:
+      postgres:
+        image: postgres:18-alpine
+        env:
+          POSTGRES_USER: accesshub_user
+          POSTGRES_PASSWORD: ci-throwaway-password # throwaway database of this job only; not a secret
+          POSTGRES_DB: accesshub_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U accesshub_user -d accesshub_test"
+          --health-interval 5s --health-timeout 5s --health-retries 20
+    env:
+      NODE_ENV: test
+      DB_HOST: localhost
+      DB_PORT: 5432
+      POSTGRES_USER: accesshub_user
+      POSTGRES_PASSWORD: ci-throwaway-password
+      POSTGRES_TEST_DB: accesshub_test
+      SESSION_SECRET: ci-only-session-secret-used-nowhere-else-0123456789
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Apply the schema to the test database
+        run: psql "postgresql://accesshub_user:${POSTGRES_PASSWORD}@localhost:5432/accesshub_test" -v ON_ERROR_STOP=1 -f db/schema.sql
+      - name: API test suite
+        run: npm test
+
+  docker:
+    name: Production image build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build the image
+        run: docker build --tag access-hub:ci .

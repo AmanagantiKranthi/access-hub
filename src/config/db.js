@@ -15,9 +15,9 @@ const pool = new Pool({
   user: process.env.POSTGRES_USER,
   password: process.env.POSTGRES_PASSWORD,
   database: process.env.POSTGRES_DB,
-  max: 10,                        // maximum open connections
-  idleTimeoutMillis: 30000,       // close idle connections after 30s
-  connectionTimeoutMillis: 5000,  // give up connecting after 5s
+  max: 10, // maximum open connections
+  idleTimeoutMillis: 30000, // close idle connections after 30s
+  connectionTimeoutMillis: 5000, // give up connecting after 5s
 });
 
 // 3. Log unexpected errors on idle connections (prevents a crash)

@@ -34,7 +34,12 @@ window.AccessHub = {
   },
 
   formatDate(value) {
-    return value ? new Date(value).toLocaleString() : 'Never';
+    return value ? new Date(value).toLocaleString(undefined, { dateStyle: 'medium', timeStyle: 'short' }) : 'Never';
+  },
+
+  // Date only, for narrow table columns (the full timestamp goes in the cell's tooltip)
+  formatDay(value) {
+    return value ? new Date(value).toLocaleDateString(undefined, { dateStyle: 'medium' }) : 'Never';
   },
 
   showMessage(element, text, type) {
@@ -47,7 +52,9 @@ window.AccessHub = {
       messageElement.className = 'message';
       messageElement.textContent = '';
     }
-    form.querySelectorAll('.field-error').forEach((el) => { el.textContent = ''; });
+    form.querySelectorAll('.field-error').forEach((el) => {
+      el.textContent = '';
+    });
     form.querySelectorAll('input.invalid').forEach((el) => el.classList.remove('invalid'));
   },
 

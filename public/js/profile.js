@@ -77,7 +77,8 @@ function validatePasswordForm(values) {
   else if (!/[A-Z]/.test(pwd)) errors.newPassword = 'Password must contain an uppercase letter';
   else if (!/[0-9]/.test(pwd)) errors.newPassword = 'Password must contain a number';
   else if (!/[^A-Za-z0-9]/.test(pwd)) errors.newPassword = 'Password must contain a special character';
-  else if (pwd === values.currentPassword) errors.newPassword = 'New password must be different from the current password';
+  else if (pwd === values.currentPassword)
+    errors.newPassword = 'New password must be different from the current password';
 
   if (pwd !== values.confirmNewPassword) errors.confirmNewPassword = 'Passwords do not match';
   return errors;

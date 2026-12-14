@@ -1,0 +1,598 @@
+openapi: 3.1.0
+info:
+  title: AccessHub API
+  version: 1.0.0
+  summary: Login and user management API with session authentication and role-based access control.
+  description: |
+    JSON API behind the AccessHub web app. Authentication uses an HTTP-only session cookie
+    (`accesshub.sid`) set by `POST /auth/login`. State-changing requests must be JSON and same-origin
+    (CSRF checks on `Origin` and `Sec-Fetch-Site`). IDs are strings (PostgreSQL `BIGINT`).
+
+    Rate limits per IP: 300 requests / 15 min on all `/api` routes, 5 failed logins / 15 min,
+    5 registrations / hour.
+
+    `tests/openapi.contract.test.js` calls every operation against a real database and validates the
+    responses against this document, so the document cannot drift from the code.
+  license:
+    name: MIT
+    identifier: MIT
+servers:
+  - url: http://localhost:3000/api
+    description: Local development
+tags:
+  - name: Health
+    description: Liveness of the app and its database.
+  - name: Auth
+    description: Registration, login, logout and the current user.
+  - name: Profile
+    description: The logged-in user's own profile and password.
+  - name: Admin
+    description: Requires role `admin`.
+security:
+  - sessionCookie: []
+
+paths:
+  /health:
+    get:
+      operationId: getHealth
+      tags: [Health]
+      summary: Application and database health
+      security: []
+      responses:
+        '200':
+          description: The app and the database are reachable.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Health' }
+        '429': { $ref: '#/components/responses/TooManyRequests' }
+        '503':
+          $ref: '#/components/responses/ServiceUnavailable'
+
+  /auth/register:
+    post:
+      operationId: register
+      tags: [Auth]
+      summary: Create an account (role is always `user`)
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/RegisterRequest' }
+      responses:
+        '201':
+          description: Account created.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [status, message, user]
+                properties:
+                  status: { const: success }
+                  message: { type: string }
+                  user: { $ref: '#/components/schemas/PublicUser' }
+        '400': { $ref: '#/components/responses/ValidationError' }
+        '409': { $ref: '#/components/responses/Conflict' }
+        '429': { $ref: '#/components/responses/TooManyRequests' }
+
+  /auth/login:
+    post:
+      operationId: login
+      tags: [Auth]
+      summary: Log in with username or email
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [identifier, password]
+              properties:
+                identifier:
+                  type: string
+                  description: Username or email, case-insensitive.
+                password: { type: string, format: password }
+      responses:
+        '200':
+          description: Logged in. The response sets the `accesshub.sid` cookie.
+          headers:
+            Set-Cookie:
+              schema: { type: string }
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [status, message, user]
+                properties:
+                  status: { const: success }
+                  message: { type: string }
+                  user: { $ref: '#/components/schemas/PublicUser' }
+        '400': { $ref: '#/components/responses/ValidationError' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '429': { $ref: '#/components/responses/TooManyRequests' }
+
+  /auth/logout:
+    post:
+      operationId: logout
+      tags: [Auth]
+      summary: Destroy the session and clear the cookie
+      security: []
+      responses:
+        '200':
+          description: Logged out.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Message' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '429': { $ref: '#/components/responses/TooManyRequests' }
+
+  /auth/me:
+    get:
+      operationId: getCurrentUser
+      tags: [Auth]
+      summary: The logged-in user
+      responses:
+        '200':
+          description: Current user.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [status, user]
+                properties:
+                  status: { const: success }
+                  user: { $ref: '#/components/schemas/PublicUser' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+
+  /profile:
+    get:
+      operationId: getProfile
+      tags: [Profile]
+      summary: The logged-in user's profile
+      responses:
+        '200':
+          description: Profile.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [status, profile]
+                properties:
+                  status: { const: success }
+                  profile: { $ref: '#/components/schemas/Profile' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+    patch:
+      operationId: updateProfile
+      tags: [Profile]
+      summary: Update profile fields (send only the fields to change)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/ProfileUpdateRequest' }
+      responses:
+        '200':
+          description: Updated profile.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [status, message, profile]
+                properties:
+                  status: { const: success }
+                  message: { type: string }
+                  profile: { $ref: '#/components/schemas/Profile' }
+        '400': { $ref: '#/components/responses/ValidationError' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '409': { $ref: '#/components/responses/Conflict' }
+
+  /profile/password:
+    patch:
+      operationId: changePassword
+      tags: [Profile]
+      summary: Change password; every other session of the user is logged out
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [currentPassword, newPassword, confirmNewPassword]
+              properties:
+                currentPassword: { type: string, format: password }
+                newPassword: { $ref: '#/components/schemas/Password' }
+                confirmNewPassword: { type: string, format: password }
+      responses:
+        '200':
+          description: Password changed; the current session gets a new id.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [status, message, otherSessionsRevoked]
+                properties:
+                  status: { const: success }
+                  message: { type: string }
+                  otherSessionsRevoked: { type: integer, minimum: 0 }
+        '400': { $ref: '#/components/responses/ValidationError' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+
+  /admin/stats:
+    get:
+      operationId: getAdminStats
+      tags: [Admin]
+      summary: User counts
+      responses:
+        '200':
+          description: Statistics.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [status, stats]
+                properties:
+                  status: { const: success }
+                  stats: { $ref: '#/components/schemas/Stats' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+
+  /admin/users:
+    get:
+      operationId: listUsers
+      tags: [Admin]
+      summary: Search, filter, sort and paginate users (invalid values fall back to defaults)
+      parameters:
+        - {
+            name: search,
+            in: query,
+            schema: { type: string },
+            description: 'Username, email or full name; case-insensitive.',
+          }
+        - { name: role, in: query, schema: { $ref: '#/components/schemas/Role' } }
+        - { name: status, in: query, schema: { type: string, enum: [active, disabled] } }
+        - { name: page, in: query, schema: { type: integer, minimum: 1, default: 1 } }
+        - { name: pageSize, in: query, schema: { type: integer, enum: [10, 20, 50], default: 10 } }
+        - name: sortBy
+          in: query
+          schema: { type: string, enum: [id, username, email, role, createdAt, lastLoginAt], default: createdAt }
+        - { name: sortDir, in: query, schema: { type: string, enum: [asc, desc], default: desc } }
+      responses:
+        '200':
+          description: One page of users.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [status, users, pagination]
+                properties:
+                  status: { const: success }
+                  users:
+                    type: array
+                    items: { $ref: '#/components/schemas/AdminUser' }
+                  pagination: { $ref: '#/components/schemas/Pagination' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+    post:
+      operationId: createUser
+      tags: [Admin]
+      summary: Create a user (role defaults to `user`, isActive to true)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/AdminCreateRequest' }
+      responses:
+        '201':
+          description: User created.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/AdminUserResponse' }
+        '400': { $ref: '#/components/responses/ValidationError' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '409': { $ref: '#/components/responses/Conflict' }
+
+  /admin/users/{id}:
+    parameters:
+      - name: id
+        in: path
+        required: true
+        schema: { type: string, pattern: '^[1-9][0-9]*$' }
+    get:
+      operationId: getUser
+      tags: [Admin]
+      summary: One user
+      responses:
+        '200':
+          description: The user.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [status, user]
+                properties:
+                  status: { const: success }
+                  user: { $ref: '#/components/schemas/AdminUser' }
+        '400': { $ref: '#/components/responses/ValidationError' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+    patch:
+      operationId: updateUser
+      tags: [Admin]
+      summary: Update a user; disabling or resetting the password logs the user out everywhere
+      description: >-
+        An admin cannot remove their own admin role or disable themselves (400). The last active admin
+        cannot be demoted or disabled (409).
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/AdminUpdateRequest' }
+      responses:
+        '200':
+          description: Updated user.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/AdminUserResponse' }
+        '400': { $ref: '#/components/responses/ValidationError' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '409': { $ref: '#/components/responses/Conflict' }
+    delete:
+      operationId: deleteUser
+      tags: [Admin]
+      summary: Delete a user and all their sessions
+      responses:
+        '200':
+          description: Deleted.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [status, message, user]
+                properties:
+                  status: { const: success }
+                  message: { type: string }
+                  user:
+                    type: object
+                    required: [id, username]
+                    properties:
+                      id: { $ref: '#/components/schemas/Id' }
+                      username: { type: string }
+        '400': { $ref: '#/components/responses/ValidationError' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '409': { $ref: '#/components/responses/Conflict' }
+
+components:
+  securitySchemes:
+    sessionCookie:
+      type: apiKey
+      in: cookie
+      name: accesshub.sid
+
+  schemas:
+    Id:
+      type: string
+      pattern: '^[1-9][0-9]*$'
+      description: PostgreSQL BIGINT serialized as a string.
+    Role:
+      type: string
+      enum: [user, admin]
+    Username:
+      type: string
+      pattern: '^[A-Za-z0-9_]{3,50}$'
+    Email:
+      type: string
+      maxLength: 255
+      format: email
+    Password:
+      type: string
+      format: password
+      minLength: 8
+      description: At least 8 characters with an upper-case letter, a lower-case letter, a number and a special character.
+    NullableText:
+      type: [string, 'null']
+      maxLength: 100
+    Timestamp:
+      type: string
+      format: date-time
+    NullableTimestamp:
+      type: [string, 'null']
+      format: date-time
+
+    PublicUser:
+      type: object
+      additionalProperties: false
+      required: [id, username, email, fullName, role, lastLoginAt, createdAt]
+      properties:
+        id: { $ref: '#/components/schemas/Id' }
+        username: { type: string }
+        email: { type: string }
+        fullName: { $ref: '#/components/schemas/NullableText' }
+        role: { $ref: '#/components/schemas/Role' }
+        lastLoginAt: { $ref: '#/components/schemas/NullableTimestamp' }
+        createdAt: { $ref: '#/components/schemas/Timestamp' }
+
+    Profile:
+      type: object
+      additionalProperties: false
+      required: [id, username, email, fullName, city, state, country, role, lastLoginAt, createdAt, updatedAt]
+      properties:
+        id: { $ref: '#/components/schemas/Id' }
+        username: { type: string }
+        email: { type: string }
+        fullName: { $ref: '#/components/schemas/NullableText' }
+        city: { $ref: '#/components/schemas/NullableText' }
+        state: { $ref: '#/components/schemas/NullableText' }
+        country: { $ref: '#/components/schemas/NullableText' }
+        role: { $ref: '#/components/schemas/Role' }
+        lastLoginAt: { $ref: '#/components/schemas/NullableTimestamp' }
+        createdAt: { $ref: '#/components/schemas/Timestamp' }
+        updatedAt: { $ref: '#/components/schemas/Timestamp' }
+
+    AdminUser:
+      type: object
+      additionalProperties: false
+      required: [id, username, email, fullName, city, state, country, role, isActive, lastLoginAt, createdAt, updatedAt]
+      properties:
+        id: { $ref: '#/components/schemas/Id' }
+        username: { type: string }
+        email: { type: string }
+        fullName: { $ref: '#/components/schemas/NullableText' }
+        city: { $ref: '#/components/schemas/NullableText' }
+        state: { $ref: '#/components/schemas/NullableText' }
+        country: { $ref: '#/components/schemas/NullableText' }
+        role: { $ref: '#/components/schemas/Role' }
+        isActive: { type: boolean }
+        lastLoginAt: { $ref: '#/components/schemas/NullableTimestamp' }
+        createdAt: { $ref: '#/components/schemas/Timestamp' }
+        updatedAt: { $ref: '#/components/schemas/Timestamp' }
+
+    AdminUserResponse:
+      type: object
+      required: [status, message, user]
+      properties:
+        status: { const: success }
+        message: { type: string }
+        user: { $ref: '#/components/schemas/AdminUser' }
+
+    Pagination:
+      type: object
+      additionalProperties: false
+      required: [page, pageSize, total, totalPages]
+      properties:
+        page: { type: integer, minimum: 1 }
+        pageSize: { type: integer, enum: [10, 20, 50] }
+        total: { type: integer, minimum: 0 }
+        totalPages: { type: integer, minimum: 1 }
+
+    Stats:
+      type: object
+      additionalProperties: false
+      required: [totalUsers, activeUsers, disabledUsers, admins, activeLast24h]
+      properties:
+        totalUsers: { type: integer, minimum: 0 }
+        activeUsers: { type: integer, minimum: 0 }
+        disabledUsers: { type: integer, minimum: 0 }
+        admins: { type: integer, minimum: 0 }
+        activeLast24h: { type: integer, minimum: 0 }
+
+    Health:
+      type: object
+      additionalProperties: false
+      required: [status, database, dbTime, uptimeSeconds, timestamp]
+      properties:
+        status: { const: ok }
+        database: { const: connected }
+        dbTime: { $ref: '#/components/schemas/Timestamp' }
+        uptimeSeconds: { type: integer, minimum: 0 }
+        timestamp: { $ref: '#/components/schemas/Timestamp' }
+
+    Message:
+      type: object
+      required: [status, message]
+      properties:
+        status: { const: success }
+        message: { type: string }
+
+    Error:
+      type: object
+      required: [status, message]
+      properties:
+        status: { const: error }
+        message: { type: string }
+        details:
+          type: object
+          description: Field-level messages, present only for validation and duplicate errors.
+          additionalProperties: { type: string }
+
+    RegisterRequest:
+      type: object
+      required: [username, email, password, confirmPassword]
+      properties:
+        username: { $ref: '#/components/schemas/Username' }
+        email: { $ref: '#/components/schemas/Email' }
+        fullName: { type: string, maxLength: 100 }
+        password: { $ref: '#/components/schemas/Password' }
+        confirmPassword: { type: string, format: password }
+
+    ProfileUpdateRequest:
+      type: object
+      minProperties: 1
+      description: Only these fields can change; empty strings become null.
+      properties:
+        fullName: { type: string, maxLength: 100 }
+        email: { $ref: '#/components/schemas/Email' }
+        city: { type: string, maxLength: 100 }
+        state: { type: string, maxLength: 100 }
+        country: { type: string, maxLength: 100 }
+
+    AdminCreateRequest:
+      type: object
+      required: [username, email, password]
+      properties:
+        username: { $ref: '#/components/schemas/Username' }
+        email: { $ref: '#/components/schemas/Email' }
+        password: { $ref: '#/components/schemas/Password' }
+        fullName: { type: string, maxLength: 100 }
+        city: { type: string, maxLength: 100 }
+        state: { type: string, maxLength: 100 }
+        country: { type: string, maxLength: 100 }
+        role: { $ref: '#/components/schemas/Role' }
+        isActive: { type: boolean }
+
+    AdminUpdateRequest:
+      type: object
+      minProperties: 1
+      properties:
+        email: { $ref: '#/components/schemas/Email' }
+        fullName: { type: string, maxLength: 100 }
+        city: { type: string, maxLength: 100 }
+        state: { type: string, maxLength: 100 }
+        country: { type: string, maxLength: 100 }
+        role: { $ref: '#/components/schemas/Role' }
+        isActive: { type: boolean }
+        password: { $ref: '#/components/schemas/Password' }
+
+  responses:
+    ValidationError:
+      description: Invalid input or a rule violation.
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/Error' }
+    Unauthorized:
+      description: Not logged in, wrong credentials, or the session is no longer valid.
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/Error' }
+    Forbidden:
+      description: Logged in but not allowed (wrong role, disabled account, or a cross-site request).
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/Error' }
+    NotFound:
+      description: Not found.
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/Error' }
+    Conflict:
+      description: Duplicate username or email, or the last-active-admin rule.
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/Error' }
+    TooManyRequests:
+      description: Rate limit exceeded.
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/Error' }
+    ServiceUnavailable:
+      description: The database is unavailable.
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/Error' }

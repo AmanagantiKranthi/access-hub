@@ -6,8 +6,8 @@ const { loginLimiter, registerLimiter } = require('../middleware/rateLimiters');
 const router = Router();
 
 router.post('/register', registerLimiter, register); // POST /api/auth/register
-router.post('/login', loginLimiter, login);          // POST /api/auth/login
-router.post('/logout', logout);                      // POST /api/auth/logout
-router.get('/me', requireAuth, me);                  // GET  /api/auth/me
+router.post('/login', loginLimiter, login); // POST /api/auth/login
+router.post('/logout', logout); // POST /api/auth/logout
+router.get('/me', requireAuth, me); // GET  /api/auth/me
 
 module.exports = router;

@@ -9,7 +9,11 @@
 }
 
 body {
-  font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+  font-family:
+    system-ui,
+    -apple-system,
+    'Segoe UI',
+    sans-serif;
   background: #f4f6f8;
   color: #1f2933;
   display: flex;
@@ -344,7 +348,7 @@ input[readonly] {
 /* ---------- Admin: users table ---------- */
 
 .container.xwide {
-  max-width: 1150px;
+  max-width: 1240px;
 }
 
 select {
@@ -361,7 +365,7 @@ select:focus {
   box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.15);
 }
 
-input[type="checkbox"] {
+input[type='checkbox'] {
   width: auto;
 }
 
@@ -372,7 +376,7 @@ input[type="checkbox"] {
   margin: 1rem 0;
 }
 
-.toolbar input[type="search"] {
+.toolbar input[type='search'] {
   flex: 1 1 260px;
 }
 
@@ -412,12 +416,12 @@ input[type="checkbox"] {
 }
 
 .data-table th.sort-asc::after {
-  content: " \25B2";
+  content: ' \25B2';
   font-size: 0.7rem;
 }
 
 .data-table th.sort-desc::after {
-  content: " \25BC";
+  content: ' \25BC';
   font-size: 0.7rem;
 }
 
@@ -527,7 +531,7 @@ input[type="checkbox"] {
 }
 
 select:disabled,
-input[type="checkbox"]:disabled {
+input[type='checkbox']:disabled {
   opacity: 0.6;
   cursor: not-allowed;
 }

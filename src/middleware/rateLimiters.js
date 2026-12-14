@@ -5,8 +5,8 @@ function createLimiter({ windowMs, limit, message, skipSuccessfulRequests = fals
   return rateLimit({
     windowMs,
     limit,
-    skipSuccessfulRequests,       // true = only failed requests (status >= 400) count
-    standardHeaders: 'draft-7',   // send RateLimit headers so clients know their limits
+    skipSuccessfulRequests, // true = only failed requests (status >= 400) count
+    standardHeaders: 'draft-7', // send RateLimit headers so clients know their limits
     legacyHeaders: false,
     // Automated tests make many requests quickly: don't rate-limit them
     skip: () => process.env.NODE_ENV === 'test',

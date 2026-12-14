@@ -1,0 +1,8 @@
+extends:
+  - recommended
+rules:
+  # Local development server only; there is no public deployment URL.
+  no-server-example.com: off
+  no-server-trailing-slash: error
+  operation-4xx-response: error
+  security-defined: error

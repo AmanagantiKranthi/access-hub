@@ -190,10 +190,9 @@ async function updateUser(actorId, targetId, changes) {
     const touchesAdminStatus = changes.role !== undefined || changes.isActive !== undefined;
     const activeAdminIds = touchesAdminStatus ? await lockActiveAdminIds(client) : [];
 
-    const currentResult = await client.query(
-      'SELECT id, role, is_active FROM users WHERE id = $1 FOR UPDATE',
-      [targetId]
-    );
+    const currentResult = await client.query('SELECT id, role, is_active FROM users WHERE id = $1 FOR UPDATE', [
+      targetId,
+    ]);
     const current = currentResult.rows[0];
     if (!current) throw new AppError('User not found', 404);
 

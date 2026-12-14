@@ -31,10 +31,7 @@ function toProfile(row) {
 }
 
 async function getProfile(userId) {
-  const result = await query(
-    `SELECT ${PROFILE_COLUMNS} FROM users WHERE id = $1 AND is_active = TRUE`,
-    [userId]
-  );
+  const result = await query(`SELECT ${PROFILE_COLUMNS} FROM users WHERE id = $1 AND is_active = TRUE`, [userId]);
   if (!result.rows[0]) throw new AppError('User not found', 404);
   return toProfile(result.rows[0]);
 }
@@ -73,10 +70,7 @@ async function updateProfile(userId, changes) {
 }
 
 async function changePassword(userId, currentPassword, newPassword) {
-  const result = await query(
-    'SELECT password_hash FROM users WHERE id = $1 AND is_active = TRUE',
-    [userId]
-  );
+  const result = await query('SELECT password_hash FROM users WHERE id = $1 AND is_active = TRUE', [userId]);
   const row = result.rows[0];
   if (!row) throw new AppError('User not found', 404);
 

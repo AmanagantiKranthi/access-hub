@@ -170,6 +170,9 @@ function renderUsers(users) {
 
     actionsCell.append(editBtn, deleteBtn);
 
+    const createdCell = textCell(AccessHub.formatDay(user.createdAt));
+    createdCell.title = AccessHub.formatDate(user.createdAt);
+
     tr.append(
       textCell(user.id),
       usernameCell,
@@ -178,7 +181,7 @@ function renderUsers(users) {
       roleCell,
       statusCell,
       textCell(AccessHub.formatDate(user.lastLoginAt)),
-      textCell(AccessHub.formatDate(user.createdAt)),
+      createdCell,
       actionsCell
     );
     usersBody.append(tr);
@@ -302,7 +305,8 @@ function openEditDialog(user) {
   f.isActive.disabled = isSelf;
   selfNote.hidden = !isSelf;
 
-  passwordHint.textContent = 'Leave blank to keep the current password. Setting a new one logs the user out everywhere.';
+  passwordHint.textContent =
+    'Leave blank to keep the current password. Setting a new one logs the user out everywhere.';
   saveBtn.textContent = 'Save Changes';
 
   userDialog.showModal();
