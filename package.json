@@ -24,7 +24,8 @@
     "lint": "eslint .",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
-    "audit": "npm audit --audit-level=high"
+    "audit": "npm audit --audit-level=high",
+    "openapi:lint": "npx --yes @redocly/cli@2.92.0 lint docs/openapi.yaml"
   },
   "engines": {
     "node": ">=22"
@@ -49,10 +50,13 @@
   },
   "devDependencies": {
     "@eslint/js": "^9.39.5",
+    "ajv": "^8.20.0",
+    "ajv-formats": "^3.0.1",
     "eslint": "^9.39.5",
     "eslint-config-prettier": "^10.2.0",
     "globals": "^17.15.0",
     "prettier": "^3.10.3",
-    "supertest": "^7.3.2"
+    "supertest": "^7.3.2",
+    "yaml": "^2.9.1"
   }
 }

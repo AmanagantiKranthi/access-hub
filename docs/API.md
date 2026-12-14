@@ -1,5 +1,8 @@
 # AccessHub API Reference
 
+Machine-readable specification: [`openapi.yaml`](openapi.yaml) (OpenAPI 3.1). `tests/openapi.contract.test.js` calls every
+operation against a real database and validates the responses against it, so the two cannot drift apart.
+
 ## Conventions
 
 - **Base URL:** `http://localhost:3000/api`
