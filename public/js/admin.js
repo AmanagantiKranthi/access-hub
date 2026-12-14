@@ -302,7 +302,8 @@ function openEditDialog(user) {
   f.isActive.disabled = isSelf;
   selfNote.hidden = !isSelf;
 
-  passwordHint.textContent = 'Leave blank to keep the current password. Setting a new one logs the user out everywhere.';
+  passwordHint.textContent =
+    'Leave blank to keep the current password. Setting a new one logs the user out everywhere.';
   saveBtn.textContent = 'Save Changes';
 
   userDialog.showModal();

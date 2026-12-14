@@ -14,9 +14,9 @@ const SESSION_COOKIE_NAME = 'accesshub.sid';
 const SESSION_MAX_AGE_MS = 2 * 60 * 60 * 1000; // 2 hours
 
 const cookieOptions = {
-  httpOnly: true,         // JavaScript in the browser cannot read the cookie (XSS protection)
-  sameSite: 'lax',        // cookie is not sent on cross-site POST requests (CSRF protection)
-  secure: httpsEnabled,   // send the cookie over HTTPS only
+  httpOnly: true, // JavaScript in the browser cannot read the cookie (XSS protection)
+  sameSite: 'lax', // cookie is not sent on cross-site POST requests (CSRF protection)
+  secure: httpsEnabled, // send the cookie over HTTPS only
   path: '/',
 };
 

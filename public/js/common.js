@@ -47,7 +47,9 @@ window.AccessHub = {
       messageElement.className = 'message';
       messageElement.textContent = '';
     }
-    form.querySelectorAll('.field-error').forEach((el) => { el.textContent = ''; });
+    form.querySelectorAll('.field-error').forEach((el) => {
+      el.textContent = '';
+    });
     form.querySelectorAll('input.invalid').forEach((el) => el.classList.remove('invalid'));
   },
 

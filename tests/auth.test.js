@@ -61,9 +61,7 @@ describe('Auth API', () => {
 
   describe('POST /api/auth/login', () => {
     it('logs in with username and sets a secure session cookie', async () => {
-      const res = await request(app)
-        .post('/api/auth/login')
-        .send({ identifier: 'kranthi', password: VALID.password });
+      const res = await request(app).post('/api/auth/login').send({ identifier: 'kranthi', password: VALID.password });
       assert.equal(res.status, 200);
       const cookie = res.headers['set-cookie'][0];
       assert.match(cookie, /^accesshub\.sid=/);
@@ -79,17 +77,13 @@ describe('Auth API', () => {
     });
 
     it('rejects a wrong password with a generic message (401)', async () => {
-      const res = await request(app)
-        .post('/api/auth/login')
-        .send({ identifier: 'kranthi', password: 'Wrong@123' });
+      const res = await request(app).post('/api/auth/login').send({ identifier: 'kranthi', password: 'Wrong@123' });
       assert.equal(res.status, 401);
       assert.equal(res.body.message, 'Invalid username or password');
     });
 
     it('gives the SAME message for an unknown user (no user enumeration)', async () => {
-      const res = await request(app)
-        .post('/api/auth/login')
-        .send({ identifier: 'nobody', password: 'Wrong@123' });
+      const res = await request(app).post('/api/auth/login').send({ identifier: 'nobody', password: 'Wrong@123' });
       assert.equal(res.status, 401);
       assert.equal(res.body.message, 'Invalid username or password');
     });
@@ -133,10 +127,7 @@ describe('Auth API', () => {
     });
 
     it('rejects HTML-form style bodies (415)', async () => {
-      const res = await request(app)
-        .post('/api/auth/login')
-        .type('form')
-        .send('identifier=kranthi&password=x');
+      const res = await request(app).post('/api/auth/login').type('form').send('identifier=kranthi&password=x');
       assert.equal(res.status, 415);
     });
   });

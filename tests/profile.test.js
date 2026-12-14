@@ -66,7 +66,7 @@ describe('Profile API', () => {
     assert.equal(res.status, 200);
     assert.ok(res.body.otherSessionsRevoked >= 1);
 
-    assert.equal((await agent.get('/api/auth/me')).status, 200);        // this browser stays logged in
+    assert.equal((await agent.get('/api/auth/me')).status, 200); // this browser stays logged in
     assert.equal((await otherBrowser.get('/api/auth/me')).status, 401); // other browser is logged out
 
     const oldLogin = await request(app).post('/api/auth/login').send({ identifier: 'ravi', password: 'Ravi@1234' });

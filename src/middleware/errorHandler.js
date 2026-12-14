@@ -1,9 +1,9 @@
 // PostgreSQL error codes -> HTTP responses
 const PG_ERRORS = {
-  '23505': { statusCode: 409, message: 'A record with this value already exists' }, // unique_violation
-  '23514': { statusCode: 400, message: 'Value violates a database rule' },          // check_violation
-  '23502': { statusCode: 400, message: 'A required field is missing' },             // not_null_violation
-  '22P02': { statusCode: 400, message: 'Invalid input format' },                    // invalid_text_representation
+  23505: { statusCode: 409, message: 'A record with this value already exists' }, // unique_violation
+  23514: { statusCode: 400, message: 'Value violates a database rule' }, // check_violation
+  23502: { statusCode: 400, message: 'A required field is missing' }, // not_null_violation
+  '22P02': { statusCode: 400, message: 'Invalid input format' }, // invalid_text_representation
 };
 
 // Central error handler: must have 4 parameters so Express treats it as an error handler

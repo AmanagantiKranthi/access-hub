@@ -89,7 +89,8 @@ function validatePasswordChange(body) {
 
   const strengthError = validatePasswordStrength(newPassword);
   if (strengthError) errors.newPassword = strengthError;
-  else if (newPassword === currentPassword) errors.newPassword = 'New password must be different from the current password';
+  else if (newPassword === currentPassword)
+    errors.newPassword = 'New password must be different from the current password';
 
   if (newPassword !== confirmNewPassword) errors.confirmNewPassword = 'Passwords do not match';
 
