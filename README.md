@@ -147,7 +147,7 @@ Passwords must be stored as bcrypt hashes. Create them in SQL with
 
 ## License
 
-ISC
+MIT. See [LICENSE](LICENSE).
 
 ## Docker and Deployment
 
