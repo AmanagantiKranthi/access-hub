@@ -24,16 +24,10 @@ function check(res, method, route, expectedStatus) {
   assert.equal(res.status, expectedStatus, `${method.toUpperCase()} ${route}: ${JSON.stringify(res.body)}`);
   const operation = spec.paths[route]?.[method];
   assert.ok(operation, `${method.toUpperCase()} ${route} is not in the OpenAPI document`);
-  let response = operation.responses[String(expectedStatus)];
+  const response = operation.responses[String(expectedStatus)];
   assert.ok(response, `${method.toUpperCase()} ${route} does not document status ${expectedStatus}`);
-  let pointer = `#/paths/${escapePointer(route)}/${method}/responses/${expectedStatus}`;
-  if (response.$ref) {
-    pointer = response.$ref;
-    response = response.$ref
-      .slice(2)
-      .split('/')
-      .reduce((node, key) => node[key], spec);
-  }
+  // A shared response (components/responses/...) is validated at the component it points to
+  const pointer = response.$ref ?? `#/paths/${escapePointer(route)}/${method}/responses/${expectedStatus}`;
   const schemaPointer = `spec${pointer}/content/application~1json/schema`;
   const validate = ajv.getSchema(schemaPointer) || ajv.compile({ $ref: schemaPointer });
   const valid = validate(res.body);
